@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البنك - خزنة الحسابات والملفات</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090d16;
+      color: #f8fafc;
+      padding: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .card {
+      background: #131b2e;
+      border: 1px solid #24324d;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      margin-bottom: 18px;
+    }
+
+    .auth-box {
+      max-width: 440px;
+      margin: 32px auto;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 12px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      color: #38bdf8;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      color: #7dd3fc;
+    }
+
+    .muted {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #090d16;
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid #24324d;
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #38bdf8;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:hover {
+      opacity: 0.94;
+    }
+
+    .btn-primary { background: #0284c7; color: #fff; width: 100%; }
+    .btn-success { background: #10b981; color: #fff; }
+    .btn-warning { background: #f59e0b; color: #090d16; }
+    .btn-danger  { background: #ef4444; color: #fff; }
+    .btn-ghost   { background: #24324d; color: #f8fafc; }
+
+    .msg-err { color: #f87171; font-size: 0.88rem; margin-top: 8px; min-height: 18px; }
+    .msg-ok  { color: #34d399; font-size: 0.88rem; margin-top: 8px; min-height: 18px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-box {
+      background: #090d16;
+      border: 1px solid #24324d;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .item-card {
+      background: #131b2e;
+      border: 1px solid #24324d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      color: #38bdf8;
+    }
+
+    .media-preview {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- شاشة الدخول / إنشاء حساب -->
+    <div id="authView" class="card auth-box">
+      <h1>🏦 البنك</h1>
+      <p class="muted">اختار الـ Username والباسورد اللي عايزهم أو ادخل بحسابك.</p>
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">تسجيل دخول</button>
+        <button id="tabRegister" class="tab-btn" onclick="switchAuthTab('register')">حساب جديد</button>
+      </div>
+
+      <!-- دخول -->
+      <div id="loginForm">
+        <div class="field">
+          <label for="loginUsername">الـ Username</label>
+          <input type="text" id="loginUsername" placeholder="اكتب الـ Username" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">الباسورد</label>
+          <input type="password" id="loginPassword" placeholder="اكتب الباسورد" autocomplete="current-password" />
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">دخول البنك</button>
+        <div id="loginFeedback" class="msg-err"></div>
+      </div>
+
+      <!-- إنشاء حساب جديد -->
+      <div id="registerForm" class="hidden">
+        <div class="field">
+          <label for="regUsername">اختار الـ Username اللي عايزه</label>
+          <input type="text" id="regUsername" placeholder="مثال: omar_bank" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="regPassword">اختار الباسورد اللي عايزه</label>
+          <input type="password" id="regPassword" placeholder="اكتب باسورد (4 حروف/أرقام أو أكتر)" autocomplete="new-password" />
+        </div>
+        <button class="btn-success" style="width: 100%;" onclick="handleRegister()">إنشاء الحساب والدخول</button>
+        <div id="registerFeedback" class="msg-err"></div>
+      </div>
+    </div>
+
+    <!-- واجهة البنك بعد الدخول -->
+    <div id="bankView" class="hidden">
+      <div class="card topbar">
+        <div>
+          <h1 id="bankWelcome" style="margin-bottom: 4px;"></h1>
+          <div id="bankSub" class="muted"></div>
+        </div>
+        <button class="btn-ghost" onclick="handleLogout()">تسجيل خروج</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- إدارة الحساب: تغيير الباسورد أو الـ Username -->
+        <div class="card">
+          <h2>⚙️ إعدادات الحساب</h2>
+
+          <div class="section-box">
+            <h3>تغيير الـ Username</h3>
+            <div class="field">
+              <label for="newUsername">الـ Username الجديد</label>
+              <input type="text" id="newUsername" placeholder="اكتب الـ Username الجديد" />
+            </div>
+            <button class="btn-ghost small" onclick="updateUsername()">حفظ الـ Username</button>
+            <div id="usernameFeedback" class="msg-ok"></div>
+          </div>
+
+          <div class="section-box">
+            <h3>تغيير الباسورد</h3>
+            <div class="field">
+              <label for="currentPass">الباسورد الحالي</label>
+              <input type="password" id="currentPass" placeholder="اكتب الباسورد الحالي" />
+            </div>
+            <div class="field">
+              <label for="newPass">الباسورد الجديد</label>
+              <input type="password" id="newPass" placeholder="اكتب الباسورد الجديد" />
+            </div>
+            <button class="btn-warning small" onclick="updatePassword()">تغيير الباسورد</button>
+            <div id="passwordFeedback" class="msg-ok"></div>
+          </div>
+        </div>
+
+        <!-- خانات Passwords و Photos و Photos & Videos -->
+        <div class="card">
+          <h2>🗄️ خزنة البنك</h2>
+
+          <!-- خانة Passwords -->
+          <div class="section-box">
+            <h3>🔑 Passwords</h3>
+            <div class="field">
+              <label for="passEntry">اكتب هنا (مثال: username - password)</label>
+              <input type="text" id="passEntry" placeholder="مثال: omar@mail.com - MyPass123" />
+            </div>
+            <button class="btn-success small" onclick="addPasswordEntry()">حفظ في Passwords</button>
+            <div id="passwordsList"></div>
+          </div>
+
+          <!-- خانة Photos -->
+          <div class="section-box">
+            <h3>🖼️ Photos</h3>
+            <div class="field">
+              <label for="photoFiles">إضافة صور</label>
+              <input type="file" id="photoFiles" accept="image/*" multiple onchange="addMediaEntries('photos', event)" />
+            </div>
+            <div class="field">
+              <label for="photoNote">ملاحظة مع الصورة (اختياري)</label>
+              <input type="text" id="photoNote" placeholder="اكتب ملاحظة للصورة..." />
+            </div>
+            <div id="photosList"></div>
+          </div>
+
+          <!-- خانة Photos & Videos -->
+          <div class="section-box">
+            <h3>🎬 Photos & Videos</h3>
+            <div class="field">
+              <label for="mediaFiles">إضافة صور أو فيديوهات</label>
+              <input type="file" id="mediaFiles" accept="image/*,video/*" multiple onchange="addMediaEntries('media', event)" />
+            </div>
+            <div class="field">
+              <label for="mediaNote">ملاحظة أو باسورد/تفاصيل (اختياري)</label>
+              <textarea id="mediaNote" placeholder="اكتب أي تفاصيل أو ملاحظات هنا..."></textarea>
+            </div>
+            <div id="mediaList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'al_bank_users_db_v1';
+    const ACTIVE_USER_KEY = 'al_bank_active_user_v1';
+
+    function readDb() {
+      return JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+    }
+
+    function writeDb(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function getActiveUsername() {
+      return localStorage.getItem(ACTIVE_USER_KEY) || null;
+    }
+
+    function setActiveUsername(username) {
+      if (username) {
+        localStorage.setItem(ACTIVE_USER_KEY, username);
+      } else {
+        localStorage.removeItem(ACTIVE_USER_KEY);
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchAuthTab(mode) {
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+
+      document.getElementById('loginFeedback').textContent = '';
+      document.getElementById('registerFeedback').textContent = '';
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        tabLogin.classList.remove('active');
+        tabRegister.classList.add('active');
+      }
+    }
+
+    function handleRegister() {
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const feedback = document.getElementById('registerFeedback');
+
+      if (!username || !password) {
+        feedback.textContent = 'اكتب الـ Username والباسورد الأول.';
+        return;
+      }
+
+      if (password.length < 4) {
+        feedback.textContent = 'الباسورد لازم يكون 4 حروف أو أرقام على الأقل.';
+        return;
+      }
+
+      const db = readDb();
+      const exists = Object.keys(db).some(k => k.toLowerCase() === username.toLowerCase());
+      if (exists) {
+        feedback.textContent = 'الـ Username ده مستخدم بالفعل، اختار واحد تاني.';
+        return;
+      }
+
+      db[username] = {
+        password,
+        passwords: [],
+        photos: [],
+        media: []
+      };
+
+      writeDb(db);
+      setActiveUsername(username);
+      document.getElementById('regUsername').value = '';
+      document.getElementById('regPassword').value = '';
+      feedback.textContent = '';
+      renderView();
+    }
+
+    function handleLogin() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const feedback = document.getElementById('loginFeedback');
+
+      const db = readDb();
+      const actualKey = Object.keys(db).find(k => k.toLowerCase() === username.toLowerCase());
+
+      if (!actualKey || db[actualKey].password !== password) {
+        feedback.textContent = 'الـ Username أو الباسورد غلط.';
+        return;
+      }
+
+      setActiveUsername(actualKey);
+      document.getElementById('loginPassword').value = '';
+      feedback.textContent = '';
+      renderView();
+    }
+
+    function handleLogout() {
+      setActiveUsername(null);
+      renderView();
+    }
+
+    function updateUsername() {
+      const currentKey = getActiveUsername();
+      const newName = document.getElementById('newUsername').value.trim();
+      const feedback = document.getElementById('usernameFeedback');
+
+      if (!currentKey) return;
+      if (!newName) {
+        feedback.className = 'msg-err';
+        feedback.textContent = 'اكتب الـ Username الجديد الأول.';
+        return;
+      }
+
+      const db = readDb();
+      const taken = Object.keys(db).some(
+        k => k !== currentKey && k.toLowerCase() === newName.toLowerCase()
+      );
+
+      if (taken) {
+        feedback.className = 'msg-err';
+        feedback.textContent = 'الـ Username ده محجوز لحساب تاني.';
+        return;
+      }
+
+      db[newName] = db[currentKey];
+      if (newName !== currentKey) {
+        delete db[currentKey];
+      }
+
+      writeDb(db);
+      setActiveUsername(newName);
+      document.getElementById('newUsername').value = '';
+      feedback.className = 'msg-ok';
+      feedback.textContent = 'تم تحديث الـ Username بنجاح.';
+      renderView();
+    }
+
+    function updatePassword() {
+      const currentKey = getActiveUsername();
+      const currentPass = document.getElementById('currentPass').value;
+      const newPass = document.getElementById('newPass').value;
+      const feedback = document.getElementById('passwordFeedback');
+
+      if (!currentKey) return;
+      const db = readDb();
+      const userData = db[currentKey];
+
+      if (currentPass !== userData.password) {
+        feedback.className = 'msg-err';
+        feedback.textContent = 'الباسورد الحالي مش صح.';
+        return;
+      }
+
+      if (newPass.length < 4) {
+        feedback.className = 'msg-err';
+        feedback.textContent = 'الباسورد الجديد لازم يكون 4 حروف أو أرقام على الأقل.';
+        return;
+      }
+
+      userData.password = newPass;
+      writeDb(db);
+      document.getElementById('currentPass').value = '';
+      document.getElementById('newPass').value = '';
+      feedback.className = 'msg-ok';
+      feedback.textContent = 'تم تغيير الباسورد بنجاح.';
+    }
+
+    function addPasswordEntry() {
+      const currentKey = getActiveUsername();
+      const input = document.getElementById('passEntry');
+      const value = input.value.trim();
+      if (!currentKey || !value) return;
+
+      const db = readDb();
+      db[currentKey].passwords.unshift({
+        id: String(Date.now() + Math.random()),
+        value,
+        date: new Date().toLocaleString('ar-EG')
+      });
+
+      writeDb(db);
+      input.value = '';
+      renderVault();
+    }
+
+    function addMediaEntries(bucket, event) {
+      const currentKey = getActiveUsername();
+      const files = Array.from(event.target.files || []);
+      if (!currentKey || files.length === 0) return;
+
+      const note = bucket === 'photos'
+        ? document.getElementById('photoNote').value.trim()
+        : document.getElementById('mediaNote').value.trim();
+
+      files.forEach(file => {
+        if (file.size > 4 * 1024 * 1024) {
+          alert(`الملف "${file.name}" حجمه كبير شوية (أكبر من 4MB)، اختار ملف أصغر.`);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+          const db = readDb();
+          if (!db[currentKey]) return;
+          db[currentKey][bucket].unshift({
+            id: String(Date.now() + Math.random()),
+            name: file.name,
+            type: file.type,
+            src: reader.result,
+            note,
+            date: new Date().toLocaleString('ar-EG')
+          });
+          try {
+            writeDb(db);
+            renderVault();
+          } catch (e) {
+            alert('مساحة التخزين في المتصفح اتمليت؛ امسح بعض العناصر القديمة الأول.');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      event.target.value = '';
+      if (bucket === 'photos') {
+        document.getElementById('photoNote').value = '';
+      } else {
+        document.getElementById('mediaNote').value = '';
+      }
+    }
+
+    function deleteVaultItem(bucket, id) {
+      const currentKey = getActiveUsername();
+      if (!currentKey) return;
+      const db = readDb();
+      db[currentKey][bucket] = db[currentKey][bucket].filter(item => item.id !== id);
+      writeDb(db);
+      renderVault();
+    }
+
+    function renderVault() {
+      const currentKey = getActiveUsername();
+      if (!currentKey) return;
+      const db = readDb();
+      const userData = db[currentKey];
+
+      const passBox = document.getElementById('passwordsList');
+      passBox.innerHTML = userData.passwords.length === 0
+        ? '<p class="muted">لا توجد باسوردات محفوظة بعد.</p>'
+        : userData.passwords.map(item => `
+          <div class="item-card">
+            <div class="item-top">
+              <span>Password</span>
+              <span>${escapeHtml(item.date)}</span>
+            </div>
+            <div>${escapeHtml(item.value)}</div>
+            <div class="row-actions">
+              <button class="btn-danger small" onclick="deleteVaultItem('passwords', '${item.id}')">حذف</button>
+            </div>
+          </div>
+        `).join('');
+
+      const renderMediaBucket = (bucket, targetId) => {
+        const box = document.getElementById(targetId);
+        const list = userData[bucket];
+        box.innerHTML = list.length === 0
+          ? '<p class="muted">لا توجد عناصر محفوظة هنا بعد.</p>'
+          : list.map(item => {
+            const isVideo = (item.type || '').startsWith('video/');
+            const preview = isVideo
+              ? `<video class="media-preview" controls src="${item.src}"></video>`
+              : `<img class="media-preview" src="${item.src}" alt="${escapeHtml(item.name)}" />`;
+            return `
+              <div class="item-card">
+                <div class="item-top">
+                  <span>${escapeHtml(item.name)}</span>
+                  <span>${escapeHtml(item.date)}</span>
+                </div>
+                ${item.note ? `<div>${escapeHtml(item.note)}</div>` : ''}
+                ${preview}
+                <div class="row-actions">
+                  <button class="btn-danger small" onclick="deleteVaultItem('${bucket}', '${item.id}')">حذف</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+      };
+
+      renderMediaBucket('photos', 'photosList');
+      renderMediaBucket('media', 'mediaList');
+    }
+
+    function renderView() {
+      const currentKey = getActiveUsername();
+      const authView = document.getElementById('authView');
+      const bankView = document.getElementById('bankView');
+      const db = readDb();
+
+      if (!currentKey || !db[currentKey]) {
+        authView.classList.remove('hidden');
+        bankView.classList.add('hidden');
+        return;
+      }
+
+      authView.classList.add('hidden');
+      bankView.classList.remove('hidden');
+      document.getElementById('bankWelcome').textContent = `🏦 أهلاً بك في البنك - ${currentKey}`;
+      document.getElementById('bankSub').textContent = `الحساب النشط: @${currentKey}`;
+      renderVault();
+    }
+
+    renderView();
+  </script>
+</body>
+</html>
